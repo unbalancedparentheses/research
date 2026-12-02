@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Research Vault</title>
+<style>
+  :root {
+    --navy: #142B44;
+    --navy-deep: #0B1929;
+    --teal: #0F766E;
+    --teal-soft: #E6F6F4;
+    --gold: #B45309;
+    --gold-soft: #FEF3C7;
+    --slate: #475569;
+    --ink: #0F172A;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
+  .hidden { display: none !important; }
+
+  /* Lock screen */
+  #gate {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(circle at 20% 20%, #1B3B5C 0%, var(--navy-deep) 70%);
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.98);
+    border-radius: 14px;
+    padding: 2.2rem 2rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    text-align: center;
+  }
+  .gate-icon {
+    width: 52px; height: 52px; margin: 0 auto 1rem;
+    border-radius: 12px; background: var(--navy); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem;
+  }
+  .gate-card h1 { font-size: 1.45rem; color: var(--navy); margin-bottom: 0.4rem; }
+  .gate-card p { font-size: 0.88rem; color: var(--slate); margin-bottom: 1.4rem; }
+  .gate-form input {
+    width: 100%; padding: 0.78rem 0.95rem; font-size: 0.98rem;
+    border: 1.5px solid #CBD5E1; border-radius: 8px; margin-bottom: 0.85rem;
+    outline: none; transition: border-color 0.15s;
+  }
+  .gate-form input:focus { border-color: var(--teal); }
+  .gate-form button {
+    width: 100%; padding: 0.78rem; font-size: 0.95rem; font-weight: 700;
+    border: none; border-radius: 8px; background: var(--navy); color: #fff;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .gate-form button:hover { background: var(--teal); }
+  .gate-form button:disabled { opacity: 0.6; cursor: wait; }
+  #gate-err {
+    margin-top: 0.85rem; font-size: 0.84rem; color: #B91C1C;
+    min-height: 1.2em; font-weight: 600;
+  }
+  .gate-foot { margin-top: 1.2rem; font-size: 0.74rem; color: #94A3B8; }
+
+  /* App shell */
+  header.hero {
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 68%, #155E75 100%);
+    color: #fff;
+    padding: 2.3rem 1.25rem 2rem;
+    border-bottom: 4px solid var(--teal);
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+  .hero-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 0.65rem;
+  }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.74rem;
+    font-weight: 700; color: #5EEAD4;
+  }
+  .lock-btn {
+    background: rgba(255,255,255,0.12); color: #fff;
+    border: 1px solid rgba(255,255,255,0.3); border-radius: 6px;
+    padding: 0.38rem 0.8rem; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .lock-btn:hover { background: rgba(255,255,255,0.22); }
+  header.hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; margin-bottom: 0.5rem; }
+  .authors { color: #E2E8F0; font-size: 0.96rem; margin-bottom: 1.2rem; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;
+  }
+  .kpi {
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px; padding: 0.7rem 0.9rem;
+  }
+  .kpi .num { font-size: 1.35rem; font-weight: 800; color: #fff; }
+  .kpi .lbl { font-size: 0.74rem; color: #CBD5E1; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;
+    margin: 1.6rem 0 1.2rem;
+  }
+  .toolbar input[type=search] {
+    flex: 1; min-width: 220px; padding: 0.58rem 0.85rem;
+    border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    background: #fff;
+  }
+  .pill {
+    padding: 0.48rem 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+    background: #fff; color: var(--slate); font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; transition: all 0.12s;
+  }
+  .pill.active, .pill:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .tier-section { margin: 1.8rem 0 2.2rem; }
+  .tier-header {
+    display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem;
+    padding-bottom: 0.45rem; border-bottom: 2px solid var(--border);
+  }
+  .tier-header h2 { font-size: 1.32rem; color: var(--navy); }
+  .tier-badge {
+    display: inline-block; padding: 0.16rem 0.56rem; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em;
+  }
+  .badge-s { background: var(--gold-soft); color: var(--gold); border: 1px solid #F59E0B; }
+  .badge-a { background: var(--teal-soft); color: var(--teal); border: 1px solid #99F6E4; }
+  .badge-b { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+
+  .paper-grid { display: grid; gap: 0.95rem; }
+  .paper-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.15rem 1.3rem; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .paper-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.45rem;
+  }
+  .paper-title { font-size: 1.08rem; font-weight: 700; color: var(--navy); }
+  .paper-meta {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+    font-size: 0.81rem; color: var(--slate); margin-bottom: 0.55rem;
+  }
+  .paper-abs { font-size: 0.86rem; color: #334155; margin-bottom: 0.85rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.45rem 0.88rem; border-radius: 6px; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer; border: 1px solid transparent;
+    transition: background 0.12s;
+  }
+  .btn-read { background: var(--navy); color: #fff; }
+  .btn-read:hover { background: var(--teal); }
+  .btn-guide { background: var(--teal); color: #fff; }
+  .btn-guide:hover { background: #0B5E57; }
+  .btn-dl { background: #F1F5F9; color: var(--navy); border-color: #CBD5E1; }
+  .btn-dl:hover { background: #E2E8F0; }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+
+  /* PDF modal viewer */
+  #modal {
+    position: fixed; inset: 0; background: rgba(11,25,41,0.82);
+    z-index: 100; display: flex; flex-direction: column; padding: 0.9rem;
+  }
+  .modal-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 0.8rem; background: var(--navy-deep); color: #fff;
+    padding: 0.65rem 1rem; border-radius: 8px 8px 0 0;
+  }
+  .modal-title { font-size: 0.9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  #pdf-frame {
+    flex: 1; width: 100%; border: none; background: #fff; border-radius: 0 0 8px 8px;
+  }
+
+  footer {
+    text-align: center; padding: 1.6rem 1rem; font-size: 0.78rem; color: #64748B;
+    border-top: 1px solid var(--border); margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-icon">&#128274;</div>
+    <h1>Research Vault</h1>
+    <p>Enter the passphrase to decrypt the manuscripts locally in your browser.</p>
+    <form class="gate-form" id="gate-form">
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Passphrase" required autofocus>
+      <button id="unlock-btn" type="submit">Unlock Vault</button>
+    </form>
+    <div id="gate-err"></div>
+    <div class="gate-foot">Client-side AES-256-GCM · PBKDF2-SHA256 (600000 iter)</div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div class="eyebrow" id="vault-eyebrow"></div>
+        <button class="lock-btn" id="lock-btn">Lock Vault</button>
+      </div>
+      <h1 id="vault-title"></h1>
+      <div class="authors" id="vault-authors"></div>
+      <div class="kpi-row" id="kpi-row"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Filter papers by title, venue, grade, or abstract...">
+      <button class="pill active" data-tier="all">All</button>
+      <button class="pill" data-tier="tier-s">Tier S</button>
+      <button class="pill" data-tier="tier-a">Tier A</button>
+      <button class="pill" data-tier="tier-b">Tier B+</button>
+    </div>
+    <div id="sections"></div>
+  </main>
+
+  <footer id="vault-footer"></footer>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="modal-bar">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-actions">
+      <a class="lock-btn" id="modal-newtab" target="_blank" rel="noopener">Open Tab</a>
+      <a class="lock-btn" id="modal-dl">Download</a>
+      <button class="lock-btn" id="modal-close">Close &times;</button>
+    </div>
+  </div>
+  <iframe id="pdf-frame" title="PDF Viewer"></iframe>
+</div>
+
+<script>
+const CFG = {
+  saltB64: "50VJ+6+jwooQ3WtTRPzKWg==",
+  iters: 600000,
+  manifestUrl: "data/manifest.enc"
+};
+
+let CRYPTO_KEY = null;
+let MANIFEST = null;
+let ACTIVE_TIER = "all";
+const BLOB_CACHE = new Map();
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveKey(passphrase) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    "raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64ToBytes(CFG.saltB64), iterations: CFG.iters, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+}
+
+async function decryptUrl(url, key) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("Fetch failed (" + res.status + ")");
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const iv = buf.slice(0, 12);
+  const ct = buf.slice(12);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+  return new Uint8Array(pt);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function fmtSize(bytes) {
+  if (!bytes) return "";
+  return bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + " MB" : Math.round(bytes / 1024) + " KB";
+}
+
+function badgeClass(slug) {
+  if (slug === "tier-s") return "badge-s";
+  if (slug === "tier-a") return "badge-a";
+  return "badge-b";
+}
+
+async function getPdfUrl(blobRel, filename) {
+  if (BLOB_CACHE.has(blobRel)) return BLOB_CACHE.get(blobRel);
+  const bytes = await decryptUrl(blobRel, CRYPTO_KEY);
+  const blob = new Blob([bytes], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  BLOB_CACHE.set(blobRel, url);
+  return url;
+}
+
+async function openPdf(btn, blobRel, title, filename, downloadOnly) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Decrypting...";
+  try {
+    const url = await getPdfUrl(blobRel, filename);
+    if (downloadOnly) {
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    } else {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("pdf-frame").src = url;
+      document.getElementById("modal-newtab").href = url;
+      const dl = document.getElementById("modal-dl");
+      dl.href = url; dl.download = filename;
+      document.getElementById("modal").classList.remove("hidden");
+    }
+  } catch (e) {
+    alert("Could not decrypt PDF: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+function renderPortfolio() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const tiers = [
+    { slug: "tier-s", heading: "Tier S — Breakthrough Flagships" },
+    { slug: "tier-a", heading: "Tier A — Verified Flagships & Formal Proofs" },
+    { slug: "tier-b", heading: "Tier B+ — Companion Studies" }
+  ];
+  const container = document.getElementById("sections");
+  container.innerHTML = "";
+
+  for (const t of tiers) {
+    if (ACTIVE_TIER !== "all" && ACTIVE_TIER !== t.slug) continue;
+    const items = MANIFEST.papers.filter(p => {
+      if (p.tier_slug !== t.slug) return false;
+      if (!q) return true;
+      const hay = (p.title + " " + p.title_short + " " + p.venue + " " + p.grade + " " + p.abstract).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!items.length && t.slug !== "tier-s") continue;
+    if (!items.length && ACTIVE_TIER !== "tier-s") continue;
+
+    const sec = document.createElement("section");
+    sec.className = "tier-section";
+    sec.innerHTML = `
+      <div class="tier-header">
+        <span class="tier-badge ${badgeClass(t.slug)}">${t.slug === "tier-s" ? "TIER S" : t.slug === "tier-a" ? "TIER A" : "TIER B+"}</span>
+        <h2>${esc(t.heading)} (${items.length})</h2>
+      </div>
+    `;
+    const grid = document.createElement("div");
+    grid.className = "paper-grid";
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="paper-card"><p class="paper-abs" style="margin:0;">No papers published in this tier yet — automatically populated on next push once proof-gate audits pass.</p></div>';
+    } else {
+      for (const p of items) {
+        const card = document.createElement("article");
+        card.className = "paper-card";
+        const scoreBits = [];
+        if (p.scores?.rigor) scoreBits.push("Rigor " + p.scores.rigor);
+        if (p.scores?.novelty) scoreBits.push("Novelty " + p.scores.novelty);
+        if (p.scores?.readability) scoreBits.push("Read. " + p.scores.readability);
+        card.innerHTML = `
+          <div class="paper-top">
+            <div class="paper-title">${esc(p.title)}</div>
+            <span class="tier-badge ${badgeClass(p.tier_slug)}">${esc(p.tier_label)} · ${esc(p.grade)}</span>
+          </div>
+          <div class="paper-meta">
+            ${p.venue ? "<span><strong>Target:</strong> " + esc(p.venue) + "</span>" : ""}
+            ${(p.pages_display || p.pages) ? "<span><strong>Pages:</strong> " + esc(p.pages_display || p.pages) + " pp. (" + fmtSize(p.pdf_size_bytes) + ")</span>" : ""}
+            ${scoreBits.length ? "<span><strong>Audit:</strong> " + esc(scoreBits.join(" · ")) + "</span>" : ""}
+          </div>
+          ${p.abstract ? '<p class="paper-abs">' + esc(p.abstract) + "</p>" : ""}
+          <div class="btn-row"></div>
+        `;
+        const row = card.querySelector(".btn-row");
+        const addBtn = (label, cls, blobRel, title, fname, dlOnly) => {
+          const b = document.createElement("button");
+          b.className = "btn " + cls;
+          b.textContent = label;
+          b.addEventListener("click", () => openPdf(b, blobRel, title, fname, dlOnly));
+          row.appendChild(b);
+        };
+        addBtn("Read Paper (PDF)", "btn-read", p.pdf_blob, p.title, p.id + ".pdf", false);
+        if (p.guide_blob) {
+          addBtn("Engineering Guide (" + (p.guide_pages || "PDF") + " pp.)", "btn-guide", p.guide_blob, p.title + " — Engineering Guide", p.id + "-engineering-guide.pdf", false);
+        }
+        addBtn("Download Paper", "btn-dl", p.pdf_blob, p.title, p.id + ".pdf", true);
+        if (p.supp_blob) {
+          addBtn("Supplement (" + (p.supp_pages || "PDF") + " pp.)", "btn-dl", p.supp_blob, p.title + " — Supplement", p.id + "-supplement.pdf", false);
+        }
+        grid.appendChild(card);
+      }
+    }
+    sec.appendChild(grid);
+    container.appendChild(sec);
+  }
+}
+
+async function unlockWith(passphrase) {
+  const btn = document.getElementById("unlock-btn");
+  const err = document.getElementById("gate-err");
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Deriving key & decrypting...";
+  try {
+    const key = await deriveKey(passphrase);
+    const bytes = await decryptUrl(CFG.manifestUrl, key);
+    MANIFEST = JSON.parse(new TextDecoder().decode(bytes));
+    CRYPTO_KEY = key;
+    try { sessionStorage.setItem("rv_pw", passphrase); } catch (_) {}
+
+    document.getElementById("vault-eyebrow").textContent = MANIFEST.eyebrow;
+    document.getElementById("vault-title").textContent = MANIFEST.title;
+    document.getElementById("vault-authors").textContent = MANIFEST.authors;
+    document.getElementById("vault-footer").textContent =
+      "Encrypted build " + MANIFEST.git_sha + " · " + MANIFEST.built_utc + " · All PDFs decrypted strictly in browser memory.";
+
+    const cS = MANIFEST.papers.filter(p => p.tier_slug === "tier-s").length;
+    const cA = MANIFEST.papers.filter(p => p.tier_slug === "tier-a").length;
+    const cB = MANIFEST.papers.filter(p => p.tier_slug === "tier-b").length;
+    const cGuides = MANIFEST.papers.filter(p => Boolean(p.guide_blob)).length;
+    const totPdfs = MANIFEST.papers.reduce((a, p) => a + 1 + (p.supp_blob ? 1 : 0) + (p.guide_blob ? 1 : 0), 0);
+    document.getElementById("kpi-row").innerHTML = [
+      [MANIFEST.papers.length, "Manuscripts (" + totPdfs + " PDFs)"],
+      [cGuides, "Engineering Guides"],
+      [cS, "Tier S"],
+      [cA, "Tier A"],
+      [cB, "Tier B+"],
+      [MANIFEST.git_sha, "Verified Commit"]
+    ].map(([n, l]) => `<div class="kpi"><div class="num">${esc(n)}</div><div class="lbl">${esc(l)}</div></div>`).join("");
+
+    document.getElementById("gate").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    renderPortfolio();
+  } catch (e) {
+    try { sessionStorage.removeItem("rv_pw"); } catch (_) {}
+    err.textContent = "Invalid passphrase or decryption error.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Unlock Vault";
+  }
+}
+
+document.getElementById("gate-form").addEventListener("submit", e => {
+  e.preventDefault();
+  unlockWith(document.getElementById("pw").value);
+});
+
+document.getElementById("lock-btn").addEventListener("click", () => {
+  CRYPTO_KEY = null;
+  MANIFEST = null;
+  BLOB_CACHE.forEach(u => URL.revokeObjectURL(u));
+  BLOB_CACHE.clear();
+  try { sessionStorage.removeItem("rv_pw"); } catch (_) {}
+  document.getElementById("pw").value = "";
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("gate").classList.remove("hidden");
+});
+
+document.getElementById("modal-close").addEventListener("click", () => {
+  document.getElementById("modal").classList.add("hidden");
+  document.getElementById("pdf-frame").src = "about:blank";
+});
+
+document.getElementById("search").addEventListener("input", renderPortfolio);
+document.querySelectorAll(".pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ACTIVE_TIER = btn.dataset.tier;
+    renderPortfolio();
+  });
+});
+
+// Auto-unlock within the same browser tab session
+try {
+  const saved = sessionStorage.getItem("rv_pw");
+  if (saved) unlockWith(saved);
+} catch (_) {}
+</script>
+</body>
+</html>
